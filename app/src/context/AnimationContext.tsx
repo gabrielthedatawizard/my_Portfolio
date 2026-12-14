@@ -37,7 +37,10 @@ export const AnimationProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
-      smoothWheel: true,
+      // Keep wheel input native so the home page stays responsive while its
+      // Framer Motion animations are running. Lenis remains available for
+      // programmatic scrolling and GSAP ScrollTrigger synchronization.
+      smoothWheel: false,
       wheelMultiplier: 1,
       touchMultiplier: 2,
     });
