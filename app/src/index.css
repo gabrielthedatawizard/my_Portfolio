@@ -544,20 +544,6 @@ input:focus, textarea:focus {
   font-family: 'Inter', monospace;
 }
 
-/* Parallax layers */
-.parallax-slow {
-  will-change: transform;
-}
-
-.parallax-fast {
-  will-change: transform;
-}
-
-/* Smooth scroll container */
-.smooth-scroll {
-  scroll-behavior: smooth;
-}
-
 /* Hide scrollbar but keep functionality */
 .hide-scrollbar {
   -ms-overflow-style: none;

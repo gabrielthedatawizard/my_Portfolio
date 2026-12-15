@@ -3,7 +3,6 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { acquireScrollLock, releaseScrollLock } from "@/lib/scrollLock"
 
 function Dialog({
   ...props
@@ -53,15 +52,7 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
-  // Keep the page behind an open dialog from scrolling. The reference count
-  // also handles nested dialogs and remounts.
-  React.useEffect(() => {
-    acquireScrollLock()
-    return () => {
-      releaseScrollLock()
-    }
-  }, [])
-
+  // Radix owns modal scroll locking and only enables it while the dialog is open.
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />

@@ -1,8 +1,8 @@
 /**
- * Reference counted scroll lock for modals.
+ * Reference-counted lock for overlays that temporarily disable page scrolling.
  *
- * A counter keeps nested dialogs from restoring page scrolling while another
- * dialog is still open.
+ * Radix dialogs manage their own modal scroll lock. This shared lock currently
+ * covers the mobile navigation menu and supports nested page overlays.
  */
 
 let locks = 0;

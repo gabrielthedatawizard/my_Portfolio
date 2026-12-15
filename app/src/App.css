@@ -1,10 +1,5 @@
 /* App-specific styles */
 
-/* Smooth scroll behavior */
-html {
-  scroll-behavior: smooth;
-}
-
 /* Custom selection */
 ::selection {
   background: rgba(42, 107, 255, 0.3);

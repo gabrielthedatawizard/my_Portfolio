@@ -2,10 +2,7 @@ import { useRef, useEffect } from 'react';
 import { Target, Lightbulb, Shield, TrendingUp } from 'lucide-react';
 import { motion, useInView } from 'framer-motion';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useSectionMotion } from '@/hooks/useSectionMotion';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const About: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
