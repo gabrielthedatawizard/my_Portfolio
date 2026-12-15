@@ -3,14 +3,13 @@ import { Target, Lightbulb, Shield, TrendingUp } from 'lucide-react';
 import { motion, useInView } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useAmbientMotion } from '@/hooks/useAmbientMotion';
+import { useSectionMotion } from '@/hooks/useSectionMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const About: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-  const animateAmbient = useAmbientMotion(sectionRef);
+  const { hasBeenVisible: isInView, animateAmbient } = useSectionMotion(sectionRef);
 
   const values = [
     {

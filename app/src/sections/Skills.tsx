@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Database, Brain, Activity, Code, BarChart3, Wrench, Users } from 'lucide-react';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useSkills } from '@/hooks/useData';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { useAmbientMotion } from '@/hooks/useAmbientMotion';
+import { useSectionMotion } from '@/hooks/useSectionMotion';
 
 interface SkillCategory {
   id: string;
@@ -84,8 +84,7 @@ const skillCategories: SkillCategory[] = [
 const Skills: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>(skillCategories[0].id);
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-  const animateAmbient = useAmbientMotion(sectionRef);
+  const { hasBeenVisible: isInView, animateAmbient } = useSectionMotion(sectionRef);
   const { data: skillsData } = useSkills();
   const useSampleData = !isSupabaseConfigured;
 

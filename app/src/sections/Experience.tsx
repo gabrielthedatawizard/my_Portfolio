@@ -1,10 +1,10 @@
 import { useMemo, useRef } from 'react';
 import { Briefcase, GraduationCap, MapPin, Calendar } from 'lucide-react';
-import { motion, useInView } from 'framer-motion';
+import { motion } from 'framer-motion';
 import type { Education as EducationItem, Experience as ExperienceItem } from '@/types';
 import { useEducation, useExperience } from '@/hooks/useData';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { useAmbientMotion } from '@/hooks/useAmbientMotion';
+import { useSectionMotion } from '@/hooks/useSectionMotion';
 
 const sampleExperienceItems: ExperienceItem[] = [
   {
@@ -135,8 +135,7 @@ const TimelineCard: React.FC<{
 
 const Experience: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-  const animateAmbient = useAmbientMotion(sectionRef);
+  const { hasBeenVisible: isInView, animateAmbient } = useSectionMotion(sectionRef);
   const { data: experienceData, loading: experienceLoading } = useExperience();
   const { data: educationData, loading: educationLoading } = useEducation();
 

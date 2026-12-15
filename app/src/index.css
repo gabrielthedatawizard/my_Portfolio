@@ -59,6 +59,10 @@
   html {
     scroll-behavior: smooth;
   }
+
+  html.animations-disabled {
+    scroll-behavior: auto !important;
+  }
   
   body {
     @apply bg-background text-foreground antialiased;

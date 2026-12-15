@@ -1,10 +1,11 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useAnimation } from '@/context/AnimationContext';
+import { useAnimation, useLoadingProgress } from '@/context/AnimationContext';
 import { useTheme } from '@/context/ThemeContext';
 
 const Preloader: React.FC = () => {
-  const { isLoading, loadingProgress } = useAnimation();
+  const { isLoading } = useAnimation();
+  const loadingProgress = useLoadingProgress();
   const { resolvedTheme, reducedMotion, animationsEnabled } = useTheme();
   const isLight = resolvedTheme === 'light';
   const shouldAnimate = animationsEnabled && !reducedMotion;

@@ -1,21 +1,22 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { resetScrollLocks } from '@/lib/scrollLock';
+import { useTheme } from '@/context/ThemeContext';
 
 interface AnimationContextType {
   isLoading: boolean;
   setIsLoading: (value: boolean) => void;
-  loadingProgress: number;
-  setLoadingProgress: (value: number) => void;
   scrollTo: (target: string | number) => void;
 }
 
 const AnimationContext = createContext<AnimationContextType | undefined>(undefined);
+const LoadingProgressContext = createContext<number | undefined>(undefined);
 
 export const AnimationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [loadingProgress, setLoadingProgress] = useState(0);
-  // Use browser-native scrolling. A continuously running smooth-scroll loop
-  // made wheel input feel delayed while the homepage animations were active.
+  const { animationsEnabled, reducedMotion } = useTheme();
+
+  // Release any page scroll lock if the provider unmounts.
   useEffect(() => {
     return () => {
       resetScrollLocks();
@@ -61,27 +62,28 @@ export const AnimationProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [isLoading]);
 
   const scrollTo = useCallback((target: string | number) => {
+    const behavior: ScrollBehavior = animationsEnabled && !reducedMotion ? 'smooth' : 'auto';
+
     if (typeof target === 'string') {
       const element = document.querySelector(target);
       if (element) {
-        element.scrollIntoView({ behavior: 'smooth' });
+        element.scrollIntoView({ behavior });
       }
     } else {
-      window.scrollTo({ top: target, behavior: 'smooth' });
+      window.scrollTo({ top: target, behavior });
     }
-  }, []);
+  }, [animationsEnabled, reducedMotion]);
+
+  const animationValue = useMemo(
+    () => ({ isLoading, setIsLoading, scrollTo }),
+    [isLoading, scrollTo]
+  );
 
   return (
-    <AnimationContext.Provider
-      value={{
-        isLoading,
-        setIsLoading,
-        loadingProgress,
-        setLoadingProgress,
-        scrollTo,
-      }}
-    >
-      {children}
+    <AnimationContext.Provider value={animationValue}>
+      <LoadingProgressContext.Provider value={loadingProgress}>
+        {children}
+      </LoadingProgressContext.Provider>
     </AnimationContext.Provider>
   );
 };
@@ -92,4 +94,12 @@ export const useAnimation = () => {
     throw new Error('useAnimation must be used within an AnimationProvider');
   }
   return context;
+};
+
+export const useLoadingProgress = () => {
+  const progress = useContext(LoadingProgressContext);
+  if (progress === undefined) {
+    throw new Error('useLoadingProgress must be used within an AnimationProvider');
+  }
+  return progress;
 };

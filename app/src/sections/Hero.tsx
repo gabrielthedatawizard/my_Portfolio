@@ -3,21 +3,20 @@ import { Download, Briefcase } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
-import { useAmbientMotion } from '@/hooks/useAmbientMotion';
+import { useSectionMotion } from '@/hooks/useSectionMotion';
+import { useAnimation } from '@/context/AnimationContext';
 
 const Hero: React.FC = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const { animationsEnabled, reducedMotion, resolvedTheme } = useTheme();
+  const { scrollTo } = useAnimation();
   const prefersReducedMotion = useReducedMotion();
-  const animateAmbient = useAmbientMotion(heroRef);
+  const { animateAmbient } = useSectionMotion(heroRef);
   const isLight = resolvedTheme === 'light';
   const shouldAnimate = animationsEnabled && !reducedMotion && !prefersReducedMotion;
 
   const scrollToProjects = () => {
-    const element = document.querySelector('#projects');
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    scrollTo('#projects');
   };
 
   const handleDownloadCv = () => {

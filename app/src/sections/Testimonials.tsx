@@ -1,13 +1,12 @@
 import React, { useRef } from 'react';
 import { Quote } from 'lucide-react';
-import { motion, useInView } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useTestimonials } from '@/hooks/useData';
-import { useAmbientMotion } from '@/hooks/useAmbientMotion';
+import { useSectionMotion } from '@/hooks/useSectionMotion';
 
 const Testimonials: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-  const animateAmbient = useAmbientMotion(sectionRef);
+  const { hasBeenVisible: isInView, animateAmbient } = useSectionMotion(sectionRef);
   const { data: testimonials, loading } = useTestimonials();
 
   // No invented praise: hidden until the owner publishes real quotes

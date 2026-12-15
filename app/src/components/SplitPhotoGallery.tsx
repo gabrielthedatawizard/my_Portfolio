@@ -1,5 +1,5 @@
-import React, { useMemo, useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import React, { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
 import { useGallery } from '@/hooks/useData';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -51,92 +51,58 @@ const samplePhotos: PhotoItem[] = [
 ];
 
 const SplitPhotoItem: React.FC<{ photo: PhotoItem; index: number }> = ({ photo, index }) => {
-  const itemRef = useRef<HTMLDivElement>(null);
   const { animationsEnabled, reducedMotion } = useTheme();
   const shouldAnimate = animationsEnabled && !reducedMotion;
 
-  const { scrollYProgress } = useScroll({
-    target: itemRef,
-    offset: ['start end', 'end start'],
-  });
-
-  // Parallax effect
-  const y = useTransform(scrollYProgress, [0, 1], [50, -50]);
-  const scale = useTransform(scrollYProgress, [0, 0.5, 1], [0.9, 1, 0.9]);
-  const opacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.3, 1, 1, 0.3]);
-
-  // Smooth spring
-  const springY = useSpring(y, { stiffness: 100, damping: 30 });
-  const springScale = useSpring(scale, { stiffness: 100, damping: 30 });
-
-  // Clip path animation for split reveal
-  const clipPath = useTransform(
-    scrollYProgress,
-    [0, 0.3],
-    [
-      'polygon(0 0, 0 0, 0 100%, 0 100%)',
-      'polygon(0 0, 100% 0, 100% 100%, 0 100%)',
-    ]
-  );
-
   return (
     <motion.div
-      ref={itemRef}
       className={`relative overflow-hidden rounded-2xl ${photo.span} group`}
-      initial={shouldAnimate ? { opacity: 0, y: 30 } : {}}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={shouldAnimate ? { opacity: 0, y: 30 } : false}
+      whileInView={shouldAnimate ? { opacity: 1, y: 0 } : undefined}
       viewport={{ once: true, margin: '-50px' }}
-      transition={{ duration: 0.6, delay: index * 0.1 }}
-      style={shouldAnimate ? { y: springY, scale: springScale } : {}}
+      transition={shouldAnimate ? { duration: 0.6, delay: index * 0.1 } : undefined}
     >
-      {/* Image container with clip-path reveal */}
-      <motion.div
-        className="absolute inset-0"
-        style={shouldAnimate ? { clipPath } : {}}
-      >
-        <motion.img
+      <div className="absolute inset-0">
+        <img
           src={photo.src}
           alt={photo.alt}
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-          style={shouldAnimate ? { opacity } : {}}
+          loading="lazy"
+          decoding="async"
+          className={`w-full h-full object-cover ${shouldAnimate ? 'transition-transform duration-700' : ''} group-hover:scale-110`}
         />
-      </motion.div>
+      </div>
 
       {/* Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      <div className={`absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 ${shouldAnimate ? 'transition-opacity duration-500' : ''}`} />
 
       {/* Content */}
-      <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500">
+      <div className={`absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 ${shouldAnimate ? 'transition-transform duration-500' : ''}`}>
         <p className="text-white font-medium text-sm">{photo.alt}</p>
       </div>
 
       {/* Border glow on hover */}
-      <div className="absolute inset-0 rounded-2xl border-2 border-electric/0 group-hover:border-electric/50 transition-colors duration-500 pointer-events-none" />
+      <div className={`absolute inset-0 rounded-2xl border-2 border-electric/0 group-hover:border-electric/50 ${shouldAnimate ? 'transition-colors duration-500' : ''} pointer-events-none`} />
 
       {/* Shine effect */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none"
-        initial={{ x: '-100%' }}
-        whileHover={{ x: '100%' }}
-        transition={{ duration: 0.6 }}
-        style={{
-          background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
-        }}
-      />
+      {shouldAnimate && (
+        <motion.div
+          className="absolute inset-0 pointer-events-none"
+          initial={{ x: '-100%' }}
+          whileHover={{ x: '100%' }}
+          transition={{ duration: 0.6 }}
+          style={{
+            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)',
+          }}
+        />
+      )}
     </motion.div>
   );
 };
 
 const SplitPhotoGallery: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
   const { data: galleryData, loading } = useGallery();
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start end', 'end start'],
-  });
-
-  // Background parallax
-  const backgroundY = useTransform(scrollYProgress, [0, 1], ['0%', '20%']);
+  const { animationsEnabled, reducedMotion } = useTheme();
+  const shouldAnimate = animationsEnabled && !reducedMotion;
 
   const photos = useMemo<PhotoItem[]>(() => {
     if (!isSupabaseConfigured) return samplePhotos;
@@ -152,20 +118,18 @@ const SplitPhotoGallery: React.FC = () => {
   }, [galleryData]);
 
   return (
-    <section ref={containerRef} className="relative py-24 md:py-32 bg-charcoal overflow-hidden">
-      {/* Animated background */}
-      <motion.div
-        className="absolute inset-0 bg-gradient-to-b from-electric/5 via-transparent to-electric/5"
-        style={{ y: backgroundY }}
-      />
+    <section className="relative py-24 md:py-32 bg-charcoal overflow-hidden">
+      {/* Background */}
+      <div className="absolute inset-0 bg-gradient-to-b from-electric/5 via-transparent to-electric/5" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         {/* Header */}
         <motion.div
           className="text-center max-w-3xl mx-auto mb-16"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={shouldAnimate ? { opacity: 0, y: 30 } : false}
+          whileInView={shouldAnimate ? { opacity: 1, y: 0 } : undefined}
           viewport={{ once: true }}
+          transition={shouldAnimate ? { duration: 0.6 } : undefined}
         >
           <motion.span className="text-sm text-electric uppercase tracking-widest mb-4 block">
             Visual Journey

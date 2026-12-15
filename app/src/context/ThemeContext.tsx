@@ -58,6 +58,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.setItem('theme', theme);
   }, [theme]);
 
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('animations-disabled', !animationsEnabled || reducedMotion);
+  }, [animationsEnabled, reducedMotion]);
+
   // If user chooses "system", keep in sync with OS theme changes.
   useEffect(() => {
     if (theme !== 'system') return;

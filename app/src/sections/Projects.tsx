@@ -9,10 +9,10 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import type { Project } from '../types';
 import { useProjects } from '@/hooks/useData';
-import { useAmbientMotion } from '@/hooks/useAmbientMotion';
+import { useSectionMotion } from '@/hooks/useSectionMotion';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { trackContentView } from '@/lib/contentTracking';
 
@@ -200,8 +200,7 @@ const Projects: React.FC = () => {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeFilter, setActiveFilter] = useState('All');
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-  const animateAmbient = useAmbientMotion(sectionRef);
+  const { hasBeenVisible: isInView, animateAmbient } = useSectionMotion(sectionRef);
   const { data: projectsData, loading } = useProjects({ status: 'published' });
   const useSampleData = !isSupabaseConfigured;
   const projects = useSampleData ? sampleProjects : projectsData;

@@ -5,10 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { motion, useInView } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { trackContentView } from '@/lib/contentTracking';
-import { useAmbientMotion } from '@/hooks/useAmbientMotion';
+import { useSectionMotion } from '@/hooks/useSectionMotion';
 
 const Contact: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -19,8 +19,7 @@ const Contact: React.FC = () => {
     message: '',
   });
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-  const animateAmbient = useAmbientMotion(sectionRef);
+  const { hasBeenVisible: isInView, animateAmbient } = useSectionMotion(sectionRef);
 
   const CONTACT = {
     email: 'gabrielthedatawizard@gmail.com',

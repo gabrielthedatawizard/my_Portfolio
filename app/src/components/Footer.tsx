@@ -1,12 +1,15 @@
 import { Linkedin, Instagram, Github, ArrowUp } from 'lucide-react';
 import WhatsAppIcon from '@/components/icons/WhatsAppIcon';
-import { motion, useInView } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { useRef } from 'react';
+import { useAnimation } from '@/context/AnimationContext';
+import { useSectionMotion } from '@/hooks/useSectionMotion';
 
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
   const footerRef = useRef<HTMLElement>(null);
-  const isInView = useInView(footerRef, { once: true, margin: '-50px' });
+  const { hasBeenVisible: isInView, animateAmbient } = useSectionMotion(footerRef);
+  const { scrollTo } = useAnimation();
 
   const socialLinks = [
     { icon: Linkedin, href: 'https://www.linkedin.com/in/gabriel-myeye-361487307/', label: 'LinkedIn' },
@@ -24,7 +27,7 @@ const Footer: React.FC = () => {
   ];
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollTo(0);
   };
 
   const containerVariants = {
@@ -71,8 +74,8 @@ const Footer: React.FC = () => {
           whileTap={{ scale: 0.95 }}
         >
           <motion.div
-            animate={{ y: [0, -3, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+            animate={animateAmbient ? { y: [0, -3, 0] } : false}
+            transition={animateAmbient ? { duration: 1.5, repeat: Infinity, ease: 'easeInOut' } : undefined}
           >
             <ArrowUp className="h-5 w-5" />
           </motion.div>
@@ -129,6 +132,10 @@ const Footer: React.FC = () => {
                 >
                   <a
                     href={link.href}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      scrollTo(link.href);
+                    }}
                     className="text-white/60 hover:text-electric transition-colors text-sm inline-flex items-center gap-2 group"
                   >
                     <span className="w-0 h-px bg-electric group-hover:w-3 transition-all duration-300" />

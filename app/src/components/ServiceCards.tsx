@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
-import { useAmbientMotion } from '@/hooks/useAmbientMotion';
+import { useSectionMotion } from '@/hooks/useSectionMotion';
 import { 
   Database, 
   Brain, 
@@ -257,7 +257,7 @@ const ServiceCards: React.FC = () => {
   const { resolvedTheme } = useTheme();
   const isLight = resolvedTheme === 'light';
   const sectionRef = useRef<HTMLElement>(null);
-  const animateAmbient = useAmbientMotion(sectionRef);
+  const { animateAmbient } = useSectionMotion(sectionRef);
 
   return (
     <section

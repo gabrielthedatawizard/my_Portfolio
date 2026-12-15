@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { acquireScrollLock, releaseScrollLock } from '@/lib/scrollLock';
+import { useAnimation } from '@/context/AnimationContext';
 
 const navItems = [
   { label: 'Home', href: '#home' },
@@ -17,47 +19,81 @@ const Navigation: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('#home');
+  const { scrollTo } = useAnimation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+    let frameId = 0;
 
-      // Determine active section
-      const sections = navItems.map(item => item.href);
-      for (const section of sections.reverse()) {
-        const element = document.querySelector(section);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 100) {
-            setActiveSection(section);
+    const updateScrolledState = () => {
+      frameId = 0;
+      const nextScrolled = window.scrollY > 50;
+      setScrolled((current) => current === nextScrolled ? current : nextScrolled);
+    };
+
+    const handleScroll = () => {
+      if (frameId === 0) frameId = window.requestAnimationFrame(updateScrolledState);
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (frameId) window.cancelAnimationFrame(frameId);
+    };
+  }, []);
+
+  useEffect(() => {
+    const targets = navItems
+      .map(({ href }) => ({ href, element: document.querySelector(href) }))
+      .filter((target): target is { href: string; element: Element } => target.element !== null);
+    const activeTargets = new Set<Element>();
+    let observer: IntersectionObserver | undefined;
+
+    const observeSections = () => {
+      observer?.disconnect();
+      activeTargets.clear();
+
+      const topOffset = Math.min(100, Math.max(0, window.innerHeight - 1));
+      const bottomOffset = Math.max(0, window.innerHeight - topOffset - 1);
+      observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) activeTargets.add(entry.target);
+          else activeTargets.delete(entry.target);
+        }
+
+        for (let index = targets.length - 1; index >= 0; index -= 1) {
+          const target = targets[index];
+          if (activeTargets.has(target.element)) {
+            setActiveSection((current) => current === target.href ? current : target.href);
             break;
           }
         }
-      }
+      }, {
+        rootMargin: `-${topOffset}px 0px -${bottomOffset}px 0px`,
+        threshold: 0,
+      });
+
+      targets.forEach(({ element }) => observer?.observe(element));
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    observeSections();
+    window.addEventListener('resize', observeSections);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', observeSections);
+    };
   }, []);
 
   // Prevent body scroll when menu is open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
-    return () => {
-      document.body.style.overflow = '';
-    };
+    if (!isOpen) return;
+    acquireScrollLock();
+    return releaseScrollLock;
   }, [isOpen]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
+    scrollTo(href);
     setIsOpen(false);
   };
 
@@ -69,7 +105,7 @@ const Navigation: React.FC = () => {
         transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
           scrolled
-            ? 'bg-charcoal/90 backdrop-blur-md border-b border-white/5'
+            ? 'bg-charcoal/95 border-b border-white/5'
             : 'bg-transparent'
         }`}
       >

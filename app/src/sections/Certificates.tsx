@@ -5,11 +5,11 @@ import {
   Dialog,
   DialogContent,
 } from '@/components/ui/dialog';
-import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import type { Certificate } from '../types';
 import { useCertificates } from '@/hooks/useData';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { useAmbientMotion } from '@/hooks/useAmbientMotion';
+import { useSectionMotion } from '@/hooks/useSectionMotion';
 
 // Sample certificates data
 const sampleCertificates: Certificate[] = [
@@ -154,8 +154,7 @@ const CertificateCard: React.FC<{
 const Certificates: React.FC = () => {
   const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
-  const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
-  const animateAmbient = useAmbientMotion(sectionRef);
+  const { hasBeenVisible: isInView, animateAmbient } = useSectionMotion(sectionRef);
   const { data: certificatesData, loading } = useCertificates();
   const useSampleData = !isSupabaseConfigured;
   const certificates = useSampleData ? sampleCertificates : certificatesData;
