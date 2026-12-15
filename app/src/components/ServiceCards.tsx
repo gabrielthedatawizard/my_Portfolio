@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 import { 
   Database, 
   Brain, 
@@ -255,9 +256,12 @@ const ServiceCard: React.FC<{ service: Service; index: number }> = ({ service, i
 const ServiceCards: React.FC = () => {
   const { resolvedTheme } = useTheme();
   const isLight = resolvedTheme === 'light';
+  const sectionRef = useRef<HTMLElement>(null);
+  const animateAmbient = useAmbientMotion(sectionRef);
 
   return (
     <section
+      ref={sectionRef}
       id="services"
       className={`relative py-24 md:py-32 overflow-hidden transition-colors duration-300 ${
         isLight ? 'bg-slate-50/70' : 'bg-charcoal'
@@ -269,21 +273,21 @@ const ServiceCards: React.FC = () => {
           className={`absolute top-20 left-10 w-96 h-96 rounded-full blur-3xl ${
             isLight ? 'bg-electric/10' : 'bg-electric/5'
           }`}
-          animate={{
+          animate={animateAmbient ? {
             scale: [1, 1.2, 1],
             x: [0, 50, 0],
-          }}
-          transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+          } : false}
+          transition={animateAmbient ? { duration: 20, repeat: Infinity, ease: 'linear' } : undefined}
         />
         <motion.div
           className={`absolute bottom-20 right-10 w-80 h-80 rounded-full blur-3xl ${
             isLight ? 'bg-purple-500/10' : 'bg-purple-500/5'
           }`}
-          animate={{
+          animate={animateAmbient ? {
             scale: [1, 1.3, 1],
             x: [0, -30, 0],
-          }}
-          transition={{ duration: 15, repeat: Infinity, ease: 'linear' }}
+          } : false}
+          transition={animateAmbient ? { duration: 15, repeat: Infinity, ease: 'linear' } : undefined}
         />
       </div>
 

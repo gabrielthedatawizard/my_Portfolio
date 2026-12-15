@@ -3,12 +3,14 @@ import { Target, Lightbulb, Shield, TrendingUp } from 'lucide-react';
 import { motion, useInView } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const About: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
+  const animateAmbient = useAmbientMotion(sectionRef);
 
   const values = [
     {
@@ -110,27 +112,27 @@ const About: React.FC = () => {
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <motion.div
           className="absolute top-20 left-10 w-64 h-64 bg-electric/5 rounded-full blur-3xl"
-          animate={{
+          animate={animateAmbient ? {
             x: [0, 30, 0],
             y: [0, -20, 0],
-          }}
-          transition={{
+          } : false}
+          transition={animateAmbient ? {
             duration: 8,
             repeat: Infinity,
             ease: 'easeInOut',
-          }}
+          } : undefined}
         />
         <motion.div
           className="absolute bottom-20 right-10 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl"
-          animate={{
+          animate={animateAmbient ? {
             x: [0, -20, 0],
             y: [0, 30, 0],
-          }}
-          transition={{
+          } : false}
+          transition={animateAmbient ? {
             duration: 10,
             repeat: Infinity,
             ease: 'easeInOut',
-          }}
+          } : undefined}
         />
       </div>
 

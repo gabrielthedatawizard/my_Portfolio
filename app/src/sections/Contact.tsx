@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { motion, useInView } from 'framer-motion';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { trackContentView } from '@/lib/contentTracking';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 
 const Contact: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -19,6 +20,7 @@ const Contact: React.FC = () => {
   });
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
+  const animateAmbient = useAmbientMotion(sectionRef);
 
   const CONTACT = {
     email: 'gabrielthedatawizard@gmail.com',
@@ -142,15 +144,15 @@ const Contact: React.FC = () => {
       {/* Floating decorations */}
       <motion.div
         className="absolute bottom-20 left-10 w-80 h-80 bg-electric/5 rounded-full blur-3xl"
-        animate={{
+        animate={animateAmbient ? {
           y: [0, -30, 0],
           scale: [1, 1.2, 1],
-        }}
-        transition={{
+        } : false}
+        transition={animateAmbient ? {
           duration: 10,
           repeat: Infinity,
           ease: 'easeInOut',
-        }}
+        } : undefined}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">

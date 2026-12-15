@@ -4,6 +4,7 @@ import { motion, useInView } from 'framer-motion';
 import type { Education as EducationItem, Experience as ExperienceItem } from '@/types';
 import { useEducation, useExperience } from '@/hooks/useData';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 
 const sampleExperienceItems: ExperienceItem[] = [
   {
@@ -89,7 +90,8 @@ const TimelineCard: React.FC<{
   children: React.ReactNode; 
   index: number;
   isInView: boolean;
-}> = ({ children, index, isInView }) => {
+  animateAmbient: boolean;
+}> = ({ children, index, isInView, animateAmbient }) => {
   return (
     <motion.div
       initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50, y: 30 }}
@@ -111,15 +113,15 @@ const TimelineCard: React.FC<{
       >
         <motion.div
           className="absolute inset-0 bg-electric rounded-full"
-          animate={{
+          animate={animateAmbient ? {
             scale: [1, 1.5, 1],
             opacity: [0.5, 0, 0.5],
-          }}
-          transition={{
+          } : false}
+          transition={animateAmbient ? {
             duration: 2,
             repeat: Infinity,
             delay: index * 0.2,
-          }}
+          } : undefined}
         />
       </motion.div>
       
@@ -134,6 +136,7 @@ const TimelineCard: React.FC<{
 const Experience: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
+  const animateAmbient = useAmbientMotion(sectionRef);
   const { data: experienceData, loading: experienceLoading } = useExperience();
   const { data: educationData, loading: educationLoading } = useEducation();
 
@@ -181,27 +184,27 @@ const Experience: React.FC = () => {
       {/* Floating decorations */}
       <motion.div
         className="absolute top-40 left-10 w-80 h-80 bg-electric/5 rounded-full blur-3xl"
-        animate={{
+        animate={animateAmbient ? {
           y: [0, 30, 0],
           scale: [1, 1.1, 1],
-        }}
-        transition={{
+        } : false}
+        transition={animateAmbient ? {
           duration: 8,
           repeat: Infinity,
           ease: 'easeInOut',
-        }}
+        } : undefined}
       />
       <motion.div
         className="absolute bottom-40 right-10 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl"
-        animate={{
+        animate={animateAmbient ? {
           y: [0, -20, 0],
           scale: [1, 1.2, 1],
-        }}
-        transition={{
+        } : false}
+        transition={animateAmbient ? {
           duration: 10,
           repeat: Infinity,
           ease: 'easeInOut',
-        }}
+        } : undefined}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -252,7 +255,7 @@ const Experience: React.FC = () => {
 
             <div className="space-y-8">
               {experienceItems.map((item, index) => (
-                <TimelineCard key={item.id} index={index} isInView={isInView}>
+                <TimelineCard key={item.id} index={index} isInView={isInView} animateAmbient={animateAmbient}>
                   <h4 className="text-lg font-semibold text-white mb-1">
                     {item.title}
                   </h4>
@@ -317,7 +320,7 @@ const Experience: React.FC = () => {
 
             <div className="space-y-8">
               {educationItems.map((item, index) => (
-                <TimelineCard key={item.id} index={index} isInView={isInView}>
+                <TimelineCard key={item.id} index={index} isInView={isInView} animateAmbient={animateAmbient}>
                   <h4 className="text-lg font-semibold text-white mb-1">
                     {item.program}
                   </h4>

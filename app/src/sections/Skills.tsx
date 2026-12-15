@@ -3,6 +3,7 @@ import { Database, Brain, Activity, Code, BarChart3, Wrench, Users } from 'lucid
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useSkills } from '@/hooks/useData';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 
 interface SkillCategory {
   id: string;
@@ -84,6 +85,7 @@ const Skills: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string>(skillCategories[0].id);
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
+  const animateAmbient = useAmbientMotion(sectionRef);
   const { data: skillsData } = useSkills();
   const useSampleData = !isSupabaseConfigured;
 
@@ -159,27 +161,27 @@ const Skills: React.FC = () => {
       {/* Floating decorations */}
       <motion.div
         className="absolute top-20 left-20 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl"
-        animate={{
+        animate={animateAmbient ? {
           scale: [1, 1.3, 1],
           x: [0, 30, 0],
-        }}
-        transition={{
+        } : false}
+        transition={animateAmbient ? {
           duration: 10,
           repeat: Infinity,
           ease: 'easeInOut',
-        }}
+        } : undefined}
       />
       <motion.div
         className="absolute bottom-20 right-20 w-72 h-72 bg-purple-500/5 rounded-full blur-3xl"
-        animate={{
+        animate={animateAmbient ? {
           scale: [1, 1.2, 1],
           x: [0, -20, 0],
-        }}
-        transition={{
+        } : false}
+        transition={animateAmbient ? {
           duration: 8,
           repeat: Infinity,
           ease: 'easeInOut',
-        }}
+        } : undefined}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">

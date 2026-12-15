@@ -2,10 +2,12 @@ import React, { useRef } from 'react';
 import { Quote } from 'lucide-react';
 import { motion, useInView } from 'framer-motion';
 import { useTestimonials } from '@/hooks/useData';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 
 const Testimonials: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
+  const animateAmbient = useAmbientMotion(sectionRef);
   const { data: testimonials, loading } = useTestimonials();
 
   // No invented praise: hidden until the owner publishes real quotes
@@ -17,8 +19,8 @@ const Testimonials: React.FC = () => {
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-electric/[0.04] to-transparent" />
       <motion.div
         className="absolute top-32 left-16 w-72 h-72 bg-electric/5 rounded-full blur-3xl"
-        animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+        animate={animateAmbient ? { scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] } : false}
+        transition={animateAmbient ? { duration: 7, repeat: Infinity, ease: 'easeInOut' } : undefined}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">

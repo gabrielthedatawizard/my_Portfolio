@@ -9,6 +9,7 @@ import { motion, AnimatePresence, useInView } from 'framer-motion';
 import type { Certificate } from '../types';
 import { useCertificates } from '@/hooks/useData';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 
 // Sample certificates data
 const sampleCertificates: Certificate[] = [
@@ -154,6 +155,7 @@ const Certificates: React.FC = () => {
   const [selectedCertificate, setSelectedCertificate] = useState<Certificate | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
+  const animateAmbient = useAmbientMotion(sectionRef);
   const { data: certificatesData, loading } = useCertificates();
   const useSampleData = !isSupabaseConfigured;
   const certificates = useSampleData ? sampleCertificates : certificatesData;
@@ -170,15 +172,15 @@ const Certificates: React.FC = () => {
       {/* Floating decorations */}
       <motion.div
         className="absolute top-40 right-20 w-96 h-96 bg-electric/5 rounded-full blur-3xl"
-        animate={{
+        animate={animateAmbient ? {
           scale: [1, 1.2, 1],
           opacity: [0.2, 0.4, 0.2],
-        }}
-        transition={{
+        } : false}
+        transition={animateAmbient ? {
           duration: 8,
           repeat: Infinity,
           ease: 'easeInOut',
-        }}
+        } : undefined}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">

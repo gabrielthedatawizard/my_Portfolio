@@ -3,11 +3,13 @@ import { Download, Briefcase } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useTheme } from '@/context/ThemeContext';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 
 const Hero: React.FC = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const { animationsEnabled, reducedMotion, resolvedTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
+  const animateAmbient = useAmbientMotion(heroRef);
   const isLight = resolvedTheme === 'light';
   const shouldAnimate = animationsEnabled && !reducedMotion && !prefersReducedMotion;
 
@@ -114,9 +116,9 @@ const Hero: React.FC = () => {
                     className={`flex w-max items-center gap-14 whitespace-nowrap text-[clamp(48px,8vw,120px)] font-semibold tracking-[-0.03em] ${
                       isLight ? 'text-slate-900' : 'text-white'
                     } opacity-[0.08]`}
-                    animate={shouldAnimate ? { x: ['0%', '-50%'] } : undefined}
+                    animate={animateAmbient ? { x: ['0%', '-50%'] } : false}
                     transition={
-                      shouldAnimate
+                      animateAmbient
                         ? { duration: 18, repeat: Infinity, ease: 'linear' }
                         : undefined
                     }
@@ -136,8 +138,8 @@ const Hero: React.FC = () => {
                 >
                   {/* Subtle gradient ring + soft shadow */}
                   <motion.div
-                    animate={shouldAnimate ? { y: [0, -3, 0] } : undefined}
-                    transition={shouldAnimate ? { duration: 6.5, repeat: Infinity, ease: 'easeInOut' } : undefined}
+                    animate={animateAmbient ? { y: [0, -3, 0] } : false}
+                    transition={animateAmbient ? { duration: 6.5, repeat: Infinity, ease: 'easeInOut' } : undefined}
                   >
                     <div
                       className={`rounded-full p-[2px] ${

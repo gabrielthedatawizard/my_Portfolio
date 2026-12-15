@@ -12,6 +12,7 @@ import {
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import type { Project } from '../types';
 import { useProjects } from '@/hooks/useData';
+import { useAmbientMotion } from '@/hooks/useAmbientMotion';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { trackContentView } from '@/lib/contentTracking';
 
@@ -200,6 +201,7 @@ const Projects: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState('All');
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
+  const animateAmbient = useAmbientMotion(sectionRef);
   const { data: projectsData, loading } = useProjects({ status: 'published' });
   const useSampleData = !isSupabaseConfigured;
   const projects = useSampleData ? sampleProjects : projectsData;
@@ -289,15 +291,15 @@ const Projects: React.FC = () => {
       {/* Floating decorations */}
       <motion.div
         className="absolute top-40 right-20 w-72 h-72 bg-electric/5 rounded-full blur-3xl"
-        animate={{
+        animate={animateAmbient ? {
           scale: [1, 1.2, 1],
           opacity: [0.3, 0.5, 0.3],
-        }}
-        transition={{
+        } : false}
+        transition={animateAmbient ? {
           duration: 6,
           repeat: Infinity,
           ease: 'easeInOut',
-        }}
+        } : undefined}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
