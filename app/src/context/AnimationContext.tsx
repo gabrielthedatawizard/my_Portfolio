@@ -1,17 +1,11 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import Lenis from 'lenis';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { registerLenis, resetScrollLocks } from '@/lib/scrollLock';
-
-gsap.registerPlugin(ScrollTrigger);
+import { resetScrollLocks } from '@/lib/scrollLock';
 
 interface AnimationContextType {
   isLoading: boolean;
   setIsLoading: (value: boolean) => void;
   loadingProgress: number;
   setLoadingProgress: (value: number) => void;
-  lenis: Lenis | null;
   scrollTo: (target: string | number) => void;
 }
 
@@ -20,50 +14,11 @@ const AnimationContext = createContext<AnimationContextType | undefined>(undefin
 export const AnimationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [loadingProgress, setLoadingProgress] = useState(0);
-  const [lenis, setLenis] = useState<Lenis | null>(null);
-
-  // Initialize Lenis smooth scroll
+  // Use browser-native scrolling. A continuously running smooth-scroll loop
+  // made wheel input feel delayed while the homepage animations were active.
   useEffect(() => {
-    // Prefer native scrolling when user requests reduced motion.
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion) return;
-
-    const lenisInstance = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      // Keep wheel input native so the home page stays responsive while its
-      // Framer Motion animations are running. Lenis remains available for
-      // programmatic scrolling and GSAP ScrollTrigger synchronization.
-      smoothWheel: false,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-    });
-
-    setLenis(lenisInstance);
-    registerLenis(lenisInstance);
-
-    // Connect Lenis to GSAP ScrollTrigger
-    lenisInstance.on('scroll', ScrollTrigger.update);
-
-    const raf = (time: number) => {
-      lenisInstance.raf(time * 1000);
-    };
-
-    gsap.ticker.add(raf);
-
-    gsap.ticker.lagSmoothing(0);
-
     return () => {
-      registerLenis(null);
       resetScrollLocks();
-      lenisInstance.destroy();
-      gsap.ticker.remove(raf);
     };
   }, []);
 
@@ -106,24 +61,15 @@ export const AnimationProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, [isLoading]);
 
   const scrollTo = useCallback((target: string | number) => {
-    if (!lenis) return;
-    
     if (typeof target === 'string') {
       const element = document.querySelector(target);
       if (element) {
-        lenis.scrollTo(element as HTMLElement, {
-          offset: 0,
-          duration: 1.5,
-          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-        });
+        element.scrollIntoView({ behavior: 'smooth' });
       }
     } else {
-      lenis.scrollTo(target, {
-        duration: 1.5,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      });
+      window.scrollTo({ top: target, behavior: 'smooth' });
     }
-  }, [lenis]);
+  }, []);
 
   return (
     <AnimationContext.Provider
@@ -132,7 +78,6 @@ export const AnimationProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         setIsLoading,
         loadingProgress,
         setLoadingProgress,
-        lenis,
         scrollTo,
       }}
     >
